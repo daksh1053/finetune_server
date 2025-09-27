@@ -1,0 +1,32 @@
+base_model: meta-llama/Llama-2-7b-hf
+model_type: LlamaForCausalLM
+tokenizer_type: LlamaTokenizer
+is_llama_derived_model: true
+datasets:
+- path: Daksh1/samsum_max_500_chat
+  type: json
+  field: conversations
+prompt_strategy:
+  name: chat_template
+  template_name: llama-2
+  system_message: You are a helpful assistant.
+sequence_len: 4096
+sample_packing: true
+pad_to_sequence_len: true
+lora_r: 8
+lora_alpha: 16
+lora_dropout: 0.05
+lora_target_modules:
+- q_proj
+- v_proj
+output_dir: ./outputs/chat-template-finetuned
+num_train_epochs: 3
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 4
+gradient_checkpointing: true
+learning_rate: 0.0002
+optimizer: adamw_torch
+adam_beta2: 0.95
+max_grad_norm: 0.3
+warmup_ratio: 0.03
+lr_scheduler_type: cosine

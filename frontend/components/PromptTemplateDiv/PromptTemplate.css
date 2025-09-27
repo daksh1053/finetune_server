@@ -1,0 +1,42 @@
+.prompt-template-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal;
+  max-height: 4.5em;
+  /* Allows for approximately 3 lines of text */
+  line-height: 1.5em;
+  /* Adjust line-height for spacing */
+  margin: 0;
+  /* Remove default margin */
+}
+
+.prompt-template {
+  display: block;
+  white-space: pre-wrap;
+  overflow-y: auto;
+  height: 8em; /* Set initial height to show approximately 3-4 lines by default */
+  min-height: 7em;
+  line-height: 1.5em; /* Ensure proper spacing */
+  margin: 0;
+  padding: 0.5em;
+  border: 1px solid #ddd; /* Optional border for clarity */
+  box-sizing: border-box; /* Include padding in height calculation */
+  resize: vertical; /* Allows the div to be resizable vertically */
+  max-height: none; /* Remove max-height to allow expansion */
+}
+
+.selected-prompt-template {
+  width: 100%;
+  display: block;
+  white-space: pre-wrap;
+  overflow-y: auto;
+  height: 8em; /* Set initial height to show approximately 3-4 lines by default */
+  min-height: 7em;
+  line-height: 1.5em; /* Ensure proper spacing */
+  margin: 0;
+  padding: 0.5em;
+  resize: vertical; /* Allows the div to be resizable vertically */
+  max-height: none; /* Remove max-height to allow expansion */
+}

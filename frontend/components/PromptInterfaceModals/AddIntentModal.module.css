@@ -1,0 +1,280 @@
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modal {
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  min-width: 500px;
+  max-width: 800px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  overflow-y: auto;
+  max-height: 90vh;
+}
+
+.uploadModal {
+  z-index: 1001;
+}
+
+.formGroup {
+  margin-bottom: 1rem;
+}
+
+.formGroup label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.formGroup input,
+.formGroup select {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+}
+
+.uploadButton {
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  background-color: #f0f0f0;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.uploadButton:hover {
+  background-color: #e0e0e0;
+}
+
+.uploadDatasetButton {
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: #444;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  transition: color 0.2s ease;
+  border-bottom: 1px solid #444;
+  height: 16px;
+  margin-top: 5px;
+}
+
+/* .uploadDatasetButton span {
+  text-decoration: underline;
+} */
+
+.uploadDatasetButton:hover {
+  color: #222;
+  border-bottom: 1px solid #222;
+}
+
+.uploadDatasetButton i {
+  font-size: 12px;
+}
+
+.modalFooter {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+
+.cancelButton,
+.saveButton {
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.cancelButton {
+  background-color: #f0f0f0;
+  border: 1px solid #ddd;
+}
+
+.saveButton {
+  background-color: #007bff;
+  color: white;
+  border: none;
+}
+
+.saveButton:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+} 
+
+.datasetContainer{
+    display: flex;
+    flex-direction: row;
+    /* align-items: center; */
+    justify-content: space-between;
+}
+
+.jsonEditorWrapper {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  background-color: #f8f8f8;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  height: 100px;
+  resize: vertical;
+  overflow: hidden;
+  min-height: 80px;
+  display: block;
+}
+
+.lineNumbers {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 8px 8px 8px 0;
+  user-select: none;
+  text-align: right;
+  min-width: 40px;
+  background: transparent;
+  z-index: 1;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.jsonEditor {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: none;
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 8px 8px 8px 48px;
+  background-color: transparent;
+  resize: none;
+  overflow-y: scroll;
+  white-space: pre;
+  tab-size: 2;
+  position: relative;
+  z-index: 0;
+  box-sizing: border-box;
+}
+
+.jsonEditor:focus {
+  outline: none;
+}
+
+.jsonEditorWrapper:focus-within {
+  border-color: #007bff;
+  box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+}
+
+.jsonError {
+  background-color: #fff8f8;
+}
+
+.errorMessage {
+  color: #dc3545;
+  font-size: 12px;
+  margin: 0px;
+  padding: 0px;
+  white-space: pre-wrap;
+  max-width: 420px;
+  height: 12px;
+  /* font-family: monospace; */
+}
+
+.validatorHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.generateButton {
+  padding: 4px 12px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 140px;
+}
+
+.generateButton:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.flickering {
+  animation: flicker 1s infinite;
+  opacity: 0.7;
+}
+
+@keyframes flicker {
+  0% { opacity: 0.7; }
+  50% { opacity: 0.4; }
+  100% { opacity: 0.7; }
+}
+
+.lineNumber {
+  color: #999;
+  font-size: 12px;
+  line-height: 1.5;
+  font-family: monospace;
+}
+
+.errorLine {
+  color: #dc3545;
+  font-weight: bold;
+}
+
+.lineNumbers::after {
+  content: attr(data-line-numbers);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 8px 8px 0;
+  white-space: pre;
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.buttonContent {
+  display: inline-block;
+  min-width: 100%;
+  text-align: center;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

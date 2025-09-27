@@ -1,0 +1,43 @@
+.config-text {
+  display: block;
+  white-space: pre-wrap;
+  overflow-y: auto;
+  height: 8em; /* Set initial height to show approximately 3-4 lines by default */
+  min-height: 7em;
+  line-height: 1.5em; /* Ensure proper spacing */
+  margin: 0;
+  padding: 0.5em;
+  border: 1px solid #ddd; /* Optional border for clarity */
+  box-sizing: border-box; /* Include padding in height calculation */
+  resize: vertical; /* Allows the div to be resizable vertically */
+  max-height: none; /* Remove max-height to allow expansion */
+}
+
+.selected-config-text{
+  width: 100%;
+  display: block;
+  white-space: pre-wrap;
+  overflow-y: auto;
+  height: 8em; /* Set initial height to show approximately 3-4 lines by default */
+  min-height: 7em;
+  line-height: 1.5em; /* Ensure proper spacing */
+  margin: 0;
+  padding: 0.5em;
+  resize: vertical; /* Allows the div to be resizable vertically */
+  max-height: none; /* Remove max-height to allow expansion */
+}
+
+.custom-popover {
+  max-width: 1100px;
+  /* Adjust as needed */
+}
+
+.custom-popover .popover-body {
+  background-color: black;
+  /* Set background to black */
+  color: white;
+  white-space: pre-wrap;
+  /* Ensure text wraps within the popover */
+  word-wrap: break-word;
+  /* Break long words if necessary */
+}

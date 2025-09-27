@@ -1,0 +1,61 @@
+/* Ensure the modal dialog takes up full height */
+.modal-dialog {
+    display: flex;
+    flex-direction: column;
+    height: 90vh; /* Adjust if needed */
+    margin: auto;
+    margin-top: 10px;
+  }
+  
+  .modal-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  
+  .modal-body {
+    flex: 1 1 auto; /* Allows the body to grow and shrink */
+    overflow-y: auto; /* Enables vertical scrolling */
+  }
+  
+  .modal-footer {
+    margin-top: auto; /* Pushes the footer to the bottom */
+  }
+
+
+
+
+  /* .table-responsive {
+    overflow-x: auto; 
+  }
+  
+  .dataset-table {
+    width: 100%;
+    table-layout: fixed; 
+  } */
+  
+  /* .dataset-table th,
+  .dataset-table td {
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+    white-space: nowrap;
+  }
+  
+  .dataset-table th {
+    font-size: 0.75rem; 
+  }
+  
+  .dataset-name-col {
+    width: 200px;
+  }
+  
+  .dataset-other-cols {
+    width: 100px; 
+  }
+  
+  .narrow-col {
+    width: 80px; 
+  } */
+  
+  
+  
