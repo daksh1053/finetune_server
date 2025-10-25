@@ -26,7 +26,7 @@ const ModelDiv = ({ selectedModel, setSelectedModel }) => {
     modelFamilyName: "",
     modelArch: "",
     modelBy: "",
-    dictSize: "",
+    // dictSize: "",
   });
   const [newModel, setNewModel] = useState({
     modelName: "",
@@ -158,7 +158,7 @@ const ModelDiv = ({ selectedModel, setSelectedModel }) => {
       modelFamilyName,
       modelArch,
       modelBy,
-      dictSize,
+      // dictSize,
     } = newModelFamily;
     axios.post(
       "upsert-model-family",
@@ -166,7 +166,7 @@ const ModelDiv = ({ selectedModel, setSelectedModel }) => {
         modelFamilyName,
         modelArch,
         modelBy,
-        dictSize,
+        // dictSize,
       },
       {
         withCredentials: true,
@@ -511,7 +511,7 @@ const ModelDiv = ({ selectedModel, setSelectedModel }) => {
                 modelFamilyName: "",
                 modelArch: "",
                 modelBy: "",
-                dictSize: "",
+                // dictSize: "",
               }
             );
           }}
@@ -615,7 +615,7 @@ const ModelDiv = ({ selectedModel, setSelectedModel }) => {
                 }
               />
             </Form.Group>
-            <br></br>
+            {/* <br></br>
             <Form.Group>
               <Form.Label>Dict Size</Form.Label>
               <Form.Control
@@ -629,7 +629,7 @@ const ModelDiv = ({ selectedModel, setSelectedModel }) => {
                   })
                 }
               />
-            </Form.Group>
+            </Form.Group> */}
           </Form>
         </Modal.Body>
         <Modal.Footer>

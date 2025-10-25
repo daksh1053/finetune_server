@@ -6,8 +6,6 @@ import FineTuningTaskDiv from "../components/FineTuningTaskDiv/FineTuningTaskDiv
 import DatasetDiv from "../components/DataSetDiv/DataSetDiv.jsx";
 import FileDiv from "../components/FileDiv/FileDiv.jsx";
 import ConfigDiv from "../components/ConfigDiv/ConfigDiv.jsx";
-import OutputTemplateDiv from "../components/OutputTemplateDiv/OutputTempateDiv.jsx";
-import FinetuningFileDiv from "../components/FinetuningFileDiv/FinetuningFileDiv.jsx";
 
 function Finetuning() {
   const [selectedTaskType, setSelectedTaskType] = useState(null);
@@ -27,8 +25,6 @@ function Finetuning() {
   const [selectedConfig, setSelectedConfig] = useState(null);
 
   console.log("selectedConfig", selectedConfig);
-
-  const [selectedOutputTemplate, setSelectedOutputTemplate] = useState(null);
 
   return (
     <div className="px-4">
@@ -51,18 +47,9 @@ function Finetuning() {
         setSelectedPromptTemplate={setSelectedPromptTemplate}
         selectedDataset={selectedDataset}
       />
-      <OutputTemplateDiv
-        selectedTaskType={selectedTaskType}
-        setSelectedOutputTemplate={setSelectedOutputTemplate}
-        selectedOutputTemplate={selectedOutputTemplate}
-      />
       <ConfigDiv
         setSelectedConfig={setSelectedConfig}
         selectedConfig={selectedConfig}
-        selectedModel={selectedModel}
-      />
-      <FinetuningFileDiv
-        selectedDataset={selectedDataset}
         selectedModel={selectedModel}
       />
       <FineTuningTaskDiv
@@ -70,6 +57,7 @@ function Finetuning() {
         selectedTaskType={selectedTaskType}
         selectedModel={selectedModel}
         selectedPromptTemplate={selectedPromptTemplate}
+        selectedConfig={selectedConfig}
       />
     </div>
   );

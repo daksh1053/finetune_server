@@ -86,9 +86,34 @@ const FineTuningTaskDiv = ({
 
   const handleSaveTask = async () => {
     setLoading(true);
-    
+    console.log("handleSaveTask called");
+
     try {
       const maxRuntime = parseInt(maxRuntimeHours || 0) * 60 + parseInt(maxRuntimeMinutes || 0);
+
+      // Parse config safely
+      let parsedConfig = {};
+      console.log("selectedConfig:", selectedConfig);
+      console.log("selectedConfig type:", typeof selectedConfig);
+
+      if (selectedConfig) {
+        if (typeof selectedConfig === 'string') {
+          try {
+            parsedConfig = JSON.parse(selectedConfig);
+            console.log("Successfully parsed config:", parsedConfig);
+          } catch (parseError) {
+            console.error("Failed to parse selectedConfig:", parseError);
+            console.error("selectedConfig value:", selectedConfig);
+            setError("Invalid JSON in config");
+            setLoading(false);
+            return;
+          }
+        } else if (typeof selectedConfig === 'object') {
+          parsedConfig = selectedConfig;
+          console.log("Config is already an object:", parsedConfig);
+        }
+      }
+
       const payload = {
         id: finetuningFile?.value,
         dataset: selectedDataset?._id,
@@ -99,19 +124,22 @@ const FineTuningTaskDiv = ({
         type: newFineTuningTask.type || 'finetuning',
         priority: parseInt(newFineTuningTask.priority) || 1,
         maxRuntime: maxRuntime || undefined,
-        config: selectedConfig ? JSON.parse(selectedConfig) : {}
+        config: parsedConfig
       };
-      console.log("payload", payload);
+      console.log("payload:", payload);
+
       const { data } = await axios.post(
         "upsert-finetuning-task",
         payload,
         { withCredentials: true }
       );
+      console.log("Response data:", data);
+
       if (data.success) {
-        const parsedConfig = typeof data.data.config === 'string' ? 
-          JSON.parse(data.data.config) : 
+        const parsedConfig = typeof data.data.config === 'string' ?
+          JSON.parse(data.data.config) :
           data.data.config;
-        
+
         setSelectedFineTuningTask({
           ...data.data,
           config: parsedConfig
@@ -123,7 +151,9 @@ const FineTuningTaskDiv = ({
         throw new Error(data.message);
       }
     } catch (err) {
-      setError("Error saving fine-tuning task.");
+      console.error("Error in handleSaveTask:", err);
+      console.error("Error details:", err.message, err.response?.data);
+      setError(`Error saving fine-tuning task: ${err.message}`);
       setLoading(false);
     }
   };

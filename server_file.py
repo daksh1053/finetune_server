@@ -10,16 +10,20 @@ import multiprocessing
 import time
 import requests
 try:
-    import GPUtil   
+    import GPUtil
 except ImportError:
     print("Warning: GPUtil could not be imported. GPU functionality may be limited.")
     GPUtil = None
 import json
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 def install(package):
     subprocess.check_call([sys.executable, "-m", "pip", "install", package])
 
-required_packages = ['requests', 'GPUtil', 'sqlite3', 'setuptools']  # Removed psutil as it's not needed
+required_packages = ['requests', 'GPUtil', 'sqlite3', 'setuptools', 'python-dotenv']
 
 for package in required_packages:
     try:
@@ -29,23 +33,24 @@ for package in required_packages:
         install(package)
         print(f"{package} has been installed.")
 
-session_hash = "903b060290f2f503b3e7a35b935783e3"
-session_cookie = '''{"sessionId":"679610ff2aa454b72698818d","user":{"_id":"6773932f478f9009c9e437f3","firstName":"Mitanshi","lastName":"Saini","userName":"mitanshisaini","email":"dakshmaansj@gmail.com","gender":"Female","adminRole":"low-admin","fNaukriApplicant":true,"naukriApplicantLoginOTP":"493309","profileType":"designer"}}'''
+# Get Hugging Face token from environment
+HF_TOKEN = os.getenv("HF_TOKEN")
+if not HF_TOKEN:
+    print("WARNING: HUGGING_FACE_TOKEN not set in environment. Fine-tuning may fail.")
+else:
+    print("Hugging Face token loaded successfully.")
 
-cookies = {
-    'sc': session_cookie,
-    'sh': session_hash,
-    'ssc': session_cookie,
-    'ssh': session_hash
-}
+fine_base_dir = os.getenv("FINE_BASE")
+axo_venv_path = os.getenv("AXO_ENV")
 
-headers = {
-    'Accept': 'application/json, text/plain, */*',
-    'X-Requested-With': 'XMLHttpRequest'
-}
+inf_base_dir = os.getenv("INF_BASE")
+vllm_venv_path = os.getenv("VLLM_ENV")
 
-SYSTEM_ID = 1 
-MASTER_SERVER_URL = "http://localhost:8010/"
+
+
+# Server configuration
+SYSTEM_ID = os.getenv("SYSTEM_ID", "1") 
+MASTER_SERVER_URL = "http://localhost:3000/"
 DB_PATH = "tasks.db"
 MAX_PROCESSES = 1
 
@@ -153,23 +158,19 @@ class TaskDatabase:
     def post_task_result(self, taskId, status, finetuningResult="None", inferenceResults="None"):
         """Post task result back to master server"""
         try:
-            post_header = headers.copy()
-            post_header['Content-Type'] = 'application/json'
-
             payload = {
                 'taskId': taskId,
-                'finetuningResult': finetuningResult, 
+                'finetuningResult': finetuningResult,
                 'inferenceResults': inferenceResults,
                 'status': status
             }
 
             url = f"{MASTER_SERVER_URL}api/master-interface/post-finetuning-task-result"
-            
+
             response = requests.post(
                 url,
                 json=payload,
-                cookies=cookies,
-                headers=headers
+                headers={'Content-Type': 'application/json'}
             )
 
             if response.status_code == 200:
@@ -216,13 +217,12 @@ def get_task(system_id, coupled_task_id=None):
 
         params = {"systemID": system_id}
         if coupled_task_id:
-            params["taskId"] = coupled_task_id
+            params["nextCoupledTask"] = coupled_task_id
 
         response = requests.get(
             url,
             params=params,
-            cookies=cookies,
-            headers=headers,
+            headers={'Content-Type': 'application/json'},
             allow_redirects=True
         )
     
@@ -298,38 +298,33 @@ def update_max_processes():
         print(f"Error updating max processes: {e}")
         return 1
 
+
 def spawn_task_process(task, gpu_id):
     """Spawn a subprocess for the given task and return the process object"""
     try:
         # Set base paths based on task type
         if task['taskType'] == 'finetuning':
-            base_dir = "/home/daksh/Desktop/tmp_finetuning"
-            venv_path = "/home/daksh/Desktop/ax2t/myenv"
+            base_dir = fine_base_dir
+            venv_path = axo_venv_path
             script_path = "finetuning.py"
         elif task['taskType'] == 'inference':
-            base_dir = "/home/daksh/Desktop/tmp_inference"
-            venv_path = "/home/daksh/Desktop/vllm/myenv"
+            base_dir = inf_base_dir
+            venv_path = vllm_venv_path
             script_path = "inference.py"
         else:
             raise ValueError(f"Unknown task type: {task['taskType']}")
 
-        # If this is a coupled task, use the provided working directory
-        if task.get('working_dir'):
-            working_dir = task['working_dir']
-        else:
-            # Create a unique numbered directory
-            os.makedirs(base_dir, exist_ok=True)
-            existing_dirs = [d for d in os.listdir(base_dir) if os.path.isdir(os.path.join(base_dir, d))]
-            next_num = 1
-            if existing_dirs:
-                nums = [int(d) for d in existing_dirs if d.isdigit()]
-                if nums:
-                    next_num = max(nums) + 1
-            
-            working_dir = os.path.join(base_dir, str(next_num))
-            os.makedirs(working_dir, exist_ok=True)
-            # Store the working directory in the task for potential coupled tasks
-            task['working_dir'] = working_dir
+        # Create a unique numbered directory
+        os.makedirs(base_dir, exist_ok=True)
+        existing_dirs = [d for d in os.listdir(base_dir) if os.path.isdir(os.path.join(base_dir, d))]
+        next_num = 1
+        if existing_dirs:
+            nums = [int(d) for d in existing_dirs if d.isdigit()]
+            if nums:
+                next_num = max(nums) + 1
+        
+        working_dir = os.path.join(base_dir, str(next_num))
+        os.makedirs(working_dir, exist_ok=True)
 
         venv_bin_path = os.path.join(venv_path, "bin")
         
@@ -358,13 +353,15 @@ python {script_path} --task_id {task['taskId']} --gpu {gpu_id}
             f.write(shell_script)
         os.chmod(shell_script_path, 0o755)  # Make executable
         
-        # Set up environment variables including GPU selection
+        # Set up environment variables including GPU selection and HF token
         env = os.environ.copy()
         env.update({
             "PATH": f"{venv_bin_path}:/usr/local/bin:/usr/bin:/bin",
             "VIRTUAL_ENV": venv_path,
             "PYTHONPATH": venv_path,
-            "CUDA_VISIBLE_DEVICES": str(gpu_id)  # Set GPU for the process
+            "CUDA_VISIBLE_DEVICES": str(gpu_id),  # Set GPU for the process
+            "HUGGING_FACE_TOKEN": HF_TOKEN or "",  # Pass HF token to subprocess
+            "HF_TOKEN": HF_TOKEN or ""  # Alternative env var name some libraries use
         })
         
         # Create a new process group
@@ -429,6 +426,11 @@ def store_process_info(pid, taskId, gpu_id):
 def worker_process(worker_id, gpu_assignments):
     """Worker function that runs tasks and monitors execution time"""
     try:
+        # Get a task first
+        task = get_task(SYSTEM_ID)
+        if not task:
+            return
+            
         # Get GPU assignment if needed
         gpu_id = get_gpu(gpu_assignments)
         if gpu_id is None:
@@ -438,68 +440,64 @@ def worker_process(worker_id, gpu_assignments):
         # Add GPU assignment
         gpu_assignments.append({'workerId': worker_id, 'gpuId': gpu_id})
         
-        # Get a task
-        task = get_task(SYSTEM_ID)
-        if task:
-            print(f"System {SYSTEM_ID} Worker {worker_id} got task {task['taskId']} running on GPU {gpu_id}")
-            
-            try:
-                # Spawn the process with specific GPU
-                process = spawn_task_process(task, gpu_id)
-                if process:
-                    # Store task and process info
-                    task_db.insert_task(task, SYSTEM_ID, gpu_id)
-                    store_process_info(process.pid, task['taskId'], gpu_id)
+        print(f"System {SYSTEM_ID} Worker {worker_id} got task {task['taskId']} running on GPU {gpu_id}")
+        
+        try:
+            # Spawn the process with specific GPU
+            process = spawn_task_process(task, gpu_id)
+            if process:
+                # Store task and process info
+                task_db.insert_task(task, SYSTEM_ID, gpu_id)
+                store_process_info(process.pid, task['taskId'], gpu_id)
+                
+                print(f"[{datetime.now()}] Process started with PID: {process.pid}")
+                
+                # Monitor the process
+                stdout, stderr = process.communicate()
+                return_code = process.wait()
+                
+                # Update task status based on return code
+                if return_code == 0:
+                    print(f"[{datetime.now()}] Task completed successfully")
+                    task_db.update_task_status(task['taskId'], 'COMPLETED', 'Task completed successfully')
                     
-                    print(f"[{datetime.now()}] Process started with PID: {process.pid}")
-                    
-                    # Monitor the process
-                    stdout, stderr = process.communicate()
-                    return_code = process.wait()
-                    
-                    # Update task status based on return code
-                    if return_code == 0:
-                        print(f"[{datetime.now()}] Task completed successfully")
-                        task_db.update_task_status(task['taskId'], 'COMPLETED', 'Task completed successfully')
-                        
-                        # Handle coupled task if present
-                        if task.get('nextCoupledTask'):
-                            print(f"\n[{datetime.now()}] Starting coupled task: {task['nextCoupledTask']}")
-                            coupled_task = get_task(SYSTEM_ID, task['nextCoupledTask'])
-                            if coupled_task:
-                                coupled_start_time = datetime.now()
-                                print(f"[{coupled_start_time}] Running coupled task on same GPU {gpu_id}")
+                    # Handle coupled task if present
+                    if task.get('nextCoupledTask'):
+                        print(f"\n[{datetime.now()}] Starting coupled task: {task['nextCoupledTask']}")
+                        coupled_task = get_task(SYSTEM_ID, task['nextCoupledTask'])
+                        if coupled_task:
+                            coupled_start_time = datetime.now()
+                            print(f"[{coupled_start_time}] Running coupled task on same GPU {gpu_id}")
+                            
+                            # Use same GPU for coupled task
+                            coupled_process = spawn_task_process(coupled_task, gpu_id)
+                            if coupled_process:
+                                task_db.insert_task(coupled_task, SYSTEM_ID, gpu_id)
+                                store_process_info(coupled_process.pid, coupled_task['taskId'], gpu_id)
                                 
-                                # Use same GPU for coupled task
-                                coupled_task['working_dir'] = task.get('working_dir')
-                                coupled_process = spawn_task_process(coupled_task, gpu_id)
-                                if coupled_process:
-                                    task_db.insert_task(coupled_task, SYSTEM_ID, gpu_id)
-                                    store_process_info(coupled_process.pid, coupled_task['taskId'], gpu_id)
-                                    
-                                    coupled_stdout, coupled_stderr = coupled_process.communicate()
-                                    coupled_return_code = coupled_process.wait()
-                                    
-                                    if coupled_return_code == 0:
-                                        print(f"[{datetime.now()}] Coupled task completed successfully")
-                                        task_db.update_task_status(coupled_task['taskId'], 'COMPLETED', 'Coupled task completed successfully')
-                                    else:
-                                        error_msg = f"Coupled process failed with return code {coupled_return_code}\nStderr: {coupled_stderr}"
-                                        print(f"[{datetime.now()}] Coupled task failed: {error_msg}")
-                                        task_db.update_task_status(coupled_task['taskId'], 'FAILED', error_msg)
-                    else:
-                        error_msg = f"Process failed with return code {return_code}\nStderr: {stderr}"
-                        print(f"[{datetime.now()}] Task failed: {error_msg}")
-                        task_db.update_task_status(task['taskId'], 'FAILED', error_msg)
-            finally:
-                # Clean up process tracking
-                if task['taskId'] in active_processes:
-                    del active_processes[task['taskId']]
-                
-                # Release GPU assignment
-                gpu_assignments[:] = [a for a in gpu_assignments if a['gpuId'] != gpu_id]
-                print(f"[{datetime.now()}] Released GPU {gpu_id}")
-                
+                                coupled_stdout, coupled_stderr = coupled_process.communicate()
+                                coupled_return_code = coupled_process.wait()
+                                
+                                if coupled_return_code == 0:
+                                    print(f"[{datetime.now()}] Coupled task completed successfully")
+                                    task_db.update_task_status(coupled_task['taskId'], 'COMPLETED', 'Coupled task completed successfully')
+                                else:
+                                    error_msg = f"Coupled process failed with return code {coupled_return_code}\nStderr: {coupled_stderr}"
+                                    print(f"[{datetime.now()}] Coupled task failed: {error_msg}")
+                                    task_db.update_task_status(coupled_task['taskId'], 'FAILED', error_msg)
+                else:
+                    error_msg = f"Process failed with return code {return_code}\nStderr: {stderr}"
+                    print(f"[{datetime.now()}] Task failed: {error_msg}")
+                    task_db.update_task_status(task['taskId'], 'FAILED', error_msg)
+        finally:
+            # Clean up process tracking
+            if task['taskId'] in active_processes:
+                del active_processes[task['taskId']]
+            
+            # Release GPU assignment
+            gpu_assignments[:] = [a for a in gpu_assignments if a['gpuId'] != gpu_id]
+            print(f"[{datetime.now()}] Released GPU {gpu_id}")
+            
     except Exception as e:
         print(f"[{datetime.now()}] System {SYSTEM_ID} Worker {worker_id} error: {e}")
         # Ensure GPU is released even on error

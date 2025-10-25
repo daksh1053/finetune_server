@@ -70,7 +70,7 @@ function FinetuningResults() {
 
   const fetchResults = async () => {
     try {
-      const response = await axios.get(`${process.env.REACT_APP_DATA_MASTER_BACK_END_DOMAIN}api/master-interface/fine-tuning-results`, {
+      const response = await axios.get("/get-finetuning-results", {
         params: {
           page,
           limit: resultsPerPage,

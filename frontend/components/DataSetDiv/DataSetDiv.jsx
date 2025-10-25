@@ -52,6 +52,9 @@ const DatasetDiv = ({ selectedDataset, setSelectedDataset }) => {
   const [messageFieldContent, setMessageFieldContent] = useState(null);
   const [systemRoleName, setSystemRoleName] = useState(null);
 
+  const [inputVariablesText, setInputVariablesText] = useState("");
+  const [outputVariablesText, setOutputVariablesText] = useState("");
+
   // Debounce the search function
   const fetchDatasets = useCallback(
     debounce(async (term) => {
@@ -106,6 +109,8 @@ const DatasetDiv = ({ selectedDataset, setSelectedDataset }) => {
     });
     setAddInputVariables(dataset.addInputVariables || []);
     setAddOutputVariables(dataset.addOutputVariables || []);
+    setInputVariablesText((dataset.addInputVariables || []).join(', '));
+    setOutputVariablesText((dataset.addOutputVariables || []).join(', '));
     setTargetTestSelection(dataset.targetTestSelection);
     setTargetValSelection(dataset.targetValSelection);
     setDatasetName(dataset.datasetName);
@@ -294,6 +299,8 @@ const DatasetDiv = ({ selectedDataset, setSelectedDataset }) => {
         setInstructionColumn(null);
         setAddInputVariables([]);
         setAddOutputVariables([]);
+        setInputVariablesText("");
+        setOutputVariablesText("");
       } else {
         setUserRoleName(null);
         setAssistantRoleName(null);
@@ -395,6 +402,7 @@ const DatasetDiv = ({ selectedDataset, setSelectedDataset }) => {
     
     // Update both the individual state and newDataset state
     if (type === 'input') {
+      setInputVariablesText(value); 
       setAddInputVariables(variables);
       setNewDataset(prev => ({
         ...prev,
@@ -405,6 +413,7 @@ const DatasetDiv = ({ selectedDataset, setSelectedDataset }) => {
         instructionColumn: prev.instructionColumn
       }));
     } else {
+      setOutputVariablesText(value);
       setAddOutputVariables(variables);
       setNewDataset(prev => ({
         ...prev,
@@ -687,38 +696,6 @@ const DatasetDiv = ({ selectedDataset, setSelectedDataset }) => {
               />
             </Form.Group>
 
-            {!isInstructionTuned && (
-              <>
-                <Form.Group controlId="addInputVariables" className="mb-3">
-                  <Form.Label>Input Variables</Form.Label>
-                  <Form.Text className="text-muted d-block mb-2">
-                    Enter variable names separated by commas
-                  </Form.Text>
-                  <Form.Control
-                    as="textarea"
-                    rows={3}
-                    placeholder="var1, var2, var3"
-                    value={addInputVariables.join(', ')}
-                    onChange={(e) => handleVariableChange('input', e.target.value)}
-                  />
-                </Form.Group>
-
-                <Form.Group controlId="addOutputVariables" className="mb-3">
-                  <Form.Label>Output Variables</Form.Label>
-                  <Form.Text className="text-muted d-block mb-2">
-                    Enter variable names separated by commas
-                  </Form.Text>
-                  <Form.Control
-                    as="textarea"
-                    rows={3}
-                    placeholder="var1, var2, var3"
-                    value={addOutputVariables.join(', ')}
-                    onChange={(e) => handleVariableChange('output', e.target.value)}
-                  />
-                </Form.Group>
-              </>
-            )}
-
             {!isInstructionTuned ? (
               <>
                 <Form.Group controlId="inputColumn" className="mb-3">
@@ -850,6 +827,39 @@ const DatasetDiv = ({ selectedDataset, setSelectedDataset }) => {
                 </Form.Group>
               </>
             )}
+
+            {!isInstructionTuned && (
+              <>
+                <Form.Group controlId="addInputVariables" className="mb-3">
+                  <Form.Label>Input Variables</Form.Label>
+                  <Form.Text className="text-muted d-block mb-2">
+                    Enter additional variable names separated by commas
+                  </Form.Text>
+                  <Form.Control
+                    as="textarea"
+                    rows={3}
+                    placeholder="var1, var2, var3"
+                    value={inputVariablesText} // <--- CHANGE THIS
+                    onChange={(e) => handleVariableChange('input', e.target.value)}
+                  />
+                </Form.Group>
+
+                <Form.Group controlId="addOutputVariables" className="mb-3">
+                  <Form.Label>Output Variables</Form.Label>
+                  <Form.Text className="text-muted d-block mb-2">
+                    Enter additional variable names separated by commas
+                  </Form.Text>
+                  <Form.Control
+                    as="textarea"
+                    rows={3}
+                    placeholder="var1, var2, var3"
+                    value={outputVariablesText} // <--- CHANGE THIS
+                    onChange={(e) => handleVariableChange('output', e.target.value)}
+                  />
+                </Form.Group>
+              </>
+            )}
+
           </Form>
         </Modal.Body>
         <Modal.Footer>

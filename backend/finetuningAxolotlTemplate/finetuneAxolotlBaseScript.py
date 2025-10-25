@@ -5,8 +5,10 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 
 
-# Set Hugging Face token
-os.environ["HF_TOKEN"] = ""  # Will be replaced with actual token
+hf_token = os.getenv("HUGGING_FACE_TOKEN")
+if not hf_token:
+    raise ValueError("HUGGING_FACE_TOKEN environment variable not set")
+os.environ["HF_TOKEN"] = hf_token
 
 # Check GPU availability
 if not torch.cuda.is_available():
@@ -18,7 +20,7 @@ yaml_string = """
 base_model: {{base_model}}
 
 load_in_8bit: false
-load_in_4bit: true
+load_in_4bit: false
 strict: false
 
 datasets:
@@ -55,7 +57,7 @@ wandb_log_model:
 gradient_accumulation_steps: {{gradient_accumulation_step}}
 micro_batch_size: {{micro_batch_size}}
 num_epochs: {{num_epochs}}
-optimizer: paged_adamw_8bit
+optimizer: adamw_torch
 lr_scheduler: {{lr_scheduler}}
 learning_rate: {{learning_rate}}
 

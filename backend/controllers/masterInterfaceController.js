@@ -15,6 +15,9 @@ const ObjectId = mongoose.Types.ObjectId;
 const path = require("path");
 const fsPromises = require("fs/promises");
 
+const escapeSpecialCharsInRegEx = (input) => {
+  return input.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&");
+};
 
 const masterInterfaceController = {
   getTaskTypes: async (req, res) => {
@@ -153,19 +156,25 @@ const masterInterfaceController = {
   upsertDataProcessing: async (req, res) => {;
     try {
       const { dataset } = req.body;
+      console.log(dataset);
 
       let savedDataset;
       if (dataset._id) {
         savedDataset = await FinetuningDataSetsSchemaInWt.findByIdAndUpdate(
           dataset._id,
           dataset,
-          { new: true }
+          { 
+            new: true,
+            upsert: true
+          }
         );
+        console.log("true");
       } else {
         const newDataset = new FinetuningDataSetsSchemaInWt(dataset);
         savedDataset = await newDataset.save();
       }
       res.json({ success: true, dataset: savedDataset });
+      
     } catch (error) {
       console.error("Error upserting dataset:", error);
       res.status(500).json({ error: "Error upserting dataset" });
@@ -343,7 +352,7 @@ const masterInterfaceController = {
       const {
         modelFamilyName,
         modelBy,
-        dictSize,
+        // dictSize,
         modelArch
       } = req.body;
 
@@ -353,7 +362,7 @@ const masterInterfaceController = {
           {
             modelFamilyName,
             modelBy,
-            dictSize,
+            // dictSize,
             modelArch
           },
           { new: true, upsert: true }
@@ -867,7 +876,7 @@ const masterInterfaceController = {
         if (config) {
           setter.config = JSON.stringify(config, null, 0);
         }
-        console.log("setter", setter);
+        // console.log("setter", setter);
 
         // Create new task
         const result = await FinetuningTaskSchemaInWt.create(setter);
@@ -1353,13 +1362,15 @@ const masterInterfaceController = {
       // Find and remove task from board
       const boardTask = await FinetuningTasksBoardSchemaInWt.findOne({taskId: taskId});
       if (!boardTask) {
+        console.log("not found a");
         return res.status(404).json({ success: false, message: "board task not found" });
       }
 
       // Get the original task to save its details
-      const originalTask = await FinetuningTaskSchemaInWt.findOne({taskId: taskId})
+      const originalTask = await FinetuningTaskSchemaInWt.findOne({_id: taskId})
 
       if (!originalTask) {
+        console.log("not found b");
         return res.status(404).json({ success: false, message: "original task not found" });
       }
 
@@ -1424,8 +1435,8 @@ const masterInterfaceController = {
       const transformedResults = results.map(result => {
         let transformedResult = {
           id: result._id,
-          modelName: result.model?.name || 'N/A',
-          datasetName: result.dataset?.name || 'N/A',
+          modelName: result.model?.modelName || 'N/A',
+          datasetName: result.dataset?.datasetName || 'N/A',
           type: result.type,
           promptTemplate: result.promptTemplate?.name || 'N/A',
           runtime: result.maxRuntime,

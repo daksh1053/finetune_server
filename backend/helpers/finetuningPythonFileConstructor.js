@@ -204,7 +204,7 @@ with open(save_path, "w") as f:
         const pythonScript = baseTemplate
           .replace('{{base_model}}', modelHfUrl || '')
           .replace('{{dataset_path}}', datasetPath || '')
-          .replace('{{field_instruction}}', datasetObj.instructionColumn || 'instruction')
+          .replace('{{field_instruction}}', datasetObj.instructionColumn || 'input')
           .replace('{{field_input}}', datasetObj.inputColumn || 'input')
           .replace('{{field_output}}', datasetObj.outputColumn || 'output')
           .replace('{{format}}', cleanTemplate)

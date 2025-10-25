@@ -1,7 +1,7 @@
 const express = require('express');
 const masterInterfaceRouter = express.Router();
 const masterInterfaceController = require('../controllers/masterInterfaceController');
-const finetuningAxolotlControler = require("./../controllers/finetuningAxolotlTask");
+// const finetuningAxolotlControler = require("./../controllers/finetuningAxolotlTask");
 const Joi = require('joi');
 
 masterInterfaceRouter.get(
@@ -197,7 +197,7 @@ masterInterfaceRouter.get(
       modelName: Joi.string().optional(),
       modelHfUrl: Joi.string().optional(),
       modelSize: Joi.number().optional(),
-      contextWindow: Joi.string().optional(),
+      contextWindow: Joi.string().optional().allow(''),
       modelBy: Joi.string().optional(),
       fInstructionTuned: Joi.boolean().optional(),
       modelFamily: Joi.string().optional(),
@@ -223,7 +223,7 @@ masterInterfaceRouter.post(
       modelName: Joi.string().optional(),
       modelHfUrl: Joi.string().optional(),
       modelSize: Joi.number().optional(),
-      contextWindow: Joi.string().optional(),
+      contextWindow: Joi.string().optional().allow(''),
       modelBy: Joi.string().optional(),
       fInstructionTuned: Joi.boolean().optional(),
       modelFamily: Joi.string().optional(),
@@ -248,7 +248,7 @@ masterInterfaceRouter.post(
     const bodyParamsSchema = Joi.object({
       modelFamilyName: Joi.string().optional(),
       modelBy: Joi.string().optional(),
-      dictSize: Joi.number().optional(),
+      // dictSize: Joi.number().optional(),
       modelArch: Joi.string().required(),
       _id: Joi.string().optional().allow(null),
     });
@@ -393,6 +393,7 @@ masterInterfaceRouter.post(
       type:Joi.string().optional(),
       maxRunTime: Joi.number().optional()
     });
+    console.log("recived");
     const { error } = queryParamsSchema.validate(req.query);
     if (error) {
       console.error(`Error in getmodelid: ${error.details[0].message}`);
@@ -581,6 +582,7 @@ masterInterfaceRouter.get(
 masterInterfaceRouter.post(
   "/post-finetuning-task-result",
   (req, res, next) => {
+    console.log("result");
     const bodySchema = Joi.object({
       taskId: Joi.string().required(),
       finetuningResult: Joi.string().optional(),
@@ -603,7 +605,9 @@ masterInterfaceRouter.get(
   "/get-finetuning-results",
   (req, res, next) => {
     const queryParamsSchema = Joi.object({
-      taskId: Joi.string().required(),
+      page: Joi.number().optional(),
+      limit: Joi.number().optional(),
+      types: Joi.array().items(Joi.string()).optional(),
     });
     const { error } = queryParamsSchema.validate(req.query);
     if (error) {

@@ -8,9 +8,9 @@ const modelFamilySchema = new Schema({
   modelBy: {
     type: String,
   },
-  dictSize: {
-    type: Number,
-  },
+  // dictSize: {
+  //   type: Number,
+  // },
   modelArch: {
     type: String,
   }
